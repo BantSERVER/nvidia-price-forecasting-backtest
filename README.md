@@ -1,57 +1,58 @@
-# Prévoir le cours de NVIDIA ? Simulation Monte Carlo et backtest
+# Peut-on prévoir un cours de bourse à 30 jours ? Monte Carlo et backtest sur 6 actifs
 
-**La question :** peut-on prévoir le cours de NVIDIA à 30 jours ? Et surtout, une méthode de prévision fait-elle mieux qu'une prévision naïve ("le prix dans 30 jours = le prix d'aujourd'hui") ?
+**La question :** une méthode de prévision fait-elle mieux qu'une prévision naïve ("le prix dans 30 jours = le prix d'aujourd'hui") ?
 
-Plutôt que d'afficher une prévision sans la vérifier, ce projet **teste les méthodes sur 5 ans d'historique** : on se place à 195 dates passées, on prévoit le prix 30 jours plus tard, puis on compare avec le prix réellement observé.
+Plutôt que d'afficher une prévision sans la vérifier, ce projet **teste trois méthodes sur 5 ans d'historique et sur 6 actifs de natures différentes**. Pour chaque actif, on se place à environ 200 dates passées, on prévoit le prix 30 jours plus tard, puis on compare avec le prix réellement observé.
 
-![Backtest](resultats/backtest.png)
+![Comparaison des méthodes sur 6 actifs](resultats/comparaison_actifs.png)
 
 ---
 
 ## Résultats
 
-**Backtest : 195 prévisions à 30 jours, de décembre 2021 à novembre 2025**
+**Près de 1 200 prévisions à 30 jours, de décembre 2021 à novembre 2025 (erreur absolue moyenne)**
 
-| Méthode | Erreur moyenne | Bonne direction (hausse / baisse) |
-|---|---|---|
-| **Naïve** (prix inchangé) | **14,3 %** | — |
-| Régression linéaire sur 90 jours | 18,6 % | 53 % |
-| Monte Carlo (médiane) | 16,2 % | 54 % |
-
-![Erreur par méthode](resultats/erreurs_par_methode.png)
+| Actif | Naïve | Régression (90 j) | Monte Carlo | Couverture de l'intervalle à 90 % |
+|---|---|---|---|---|
+| NVIDIA | **14,3 %** | 18,6 % | 16,2 % | 89 % |
+| Apple | **7,1 %** | 10,8 % | 7,8 % | 88 % |
+| S&P 500 | 4,4 % | 5,6 % | **4,4 %** | 88 % |
+| Or | 4,3 % | 5,4 % | **4,0 %** | 92 % |
+| EUR/USD | **2,1 %** | 2,9 % | 2,1 % | 89 % |
+| TotalEnergies | **5,5 %** | 8,1 % | 6,0 % | 93 % |
 
 **Ce qu'il faut retenir**
-- **Aucune méthode ne bat la prévision naïve.** Prolonger la tendance des 90 derniers jours fait même pire, avec 18,6 % d'erreur contre 14,3 %. C'est le comportement attendu sur un marché liquide : les mouvements de prix à court terme sont très difficiles à prévoir.
-- **Deviner la direction revient à jouer à pile ou face** : 53 à 54 % de bonnes réponses.
-- **En revanche, l'intervalle de risque est fiable.** L'intervalle Monte Carlo à 90 % a contenu le prix réel dans **89 % des cas**. Le modèle ne sait pas dire *où* ira le prix, mais il mesure correctement *jusqu'où* il peut aller. C'est exactement l'usage qu'en fait la gestion des risques.
+1. **La prévision naïve est presque imbattable.** Elle gagne sur 4 actifs sur 6. Monte Carlo ne la devance que sur le S&P 500 (à peine) et sur l'or (de 0,3 point). Ce sont les deux actifs à la tendance haussière la plus régulière sur la période.
+2. **Prolonger la tendance récente est toujours la pire méthode.** La régression sur 90 jours fait moins bien que la prévision naïve sur les 6 actifs, avec jusqu'à 50 % d'erreur en plus. Le "momentum" des 3 derniers mois ne se prolonge pas de façon prévisible.
+3. **L'intervalle de risque, lui, est fiable partout.** L'intervalle Monte Carlo à 90 % contient le prix réel dans 88 à 93 % des cas, sur les 6 actifs, qu'il s'agisse d'actions, d'un indice, d'or ou d'une devise. Le modèle ne sait pas dire *où* ira le prix, mais il mesure correctement *jusqu'où* il peut aller. C'est l'usage qu'en fait la gestion des risques (VaR, scénarios de stress).
 
-**Simulation à 30 jours à partir du 16/12/2025** (prix de départ : 177,72 $)
+**Détail pour NVIDIA** : l'intervalle Monte Carlo suit le prix réel, même pendant la hausse de 2023-2024.
+
+![Backtest NVIDIA](resultats/backtest.png)
+
+**Simulation à 30 jours au 16/12/2025** : prix médian de 183 $, intervalle à 90 % de 139 $ à 242 $ (-22 % / +37 %), probabilité de hausse de 57 %.
 
 ![Simulation Monte Carlo](resultats/monte_carlo.png)
-
-| | Valeur |
-|---|---|
-| Volatilité annuelle estimée | 50 % |
-| Prix médian | 183 $ |
-| Intervalle à 90 % | 139 $ à 243 $ (-22 % / +37 %) |
-| Probabilité de hausse | 57 % |
 
 ---
 
 ## Méthode
 
-- **Données** : 1 255 cours de clôture journaliers de NVIDIA, du 17/12/2020 au 16/12/2025.
-- **Simulation Monte Carlo** : 10 000 trajectoires d'un mouvement brownien géométrique. Le rendement logarithmique journalier suit une loi normale, dont la moyenne et la volatilité sont estimées sur la dernière année.
+- **Données** : 5 ans de cours de clôture journaliers (décembre 2020 à décembre 2025), téléchargés depuis Yahoo Finance.
+- **Les 3 méthodes comparées :**
+  - *Naïve* : le prix dans 30 jours est égal au prix du jour. C'est la référence à battre.
+  - *Régression linéaire* : on prolonge la droite de tendance des 90 derniers jours.
+  - *Monte Carlo* : mouvement brownien géométrique calibré sur la dernière année (rendement moyen et volatilité). On retient la médiane comme prévision, et l'intervalle 5 %–95 % comme mesure du risque.
 - **Backtest sans biais d'anticipation** : à chaque date, les méthodes n'utilisent **que les données disponibles ce jour-là**.
-- **Indicateurs** : erreur absolue moyenne (en % du prix réel), taux de bonne direction et taux de couverture de l'intervalle à 90 %.
+- **Indicateurs** : erreur absolue moyenne (en % du prix réel) et taux de couverture de l'intervalle à 90 %.
 
 ---
 
 ## Ce que j'ai corrigé dans ma première version
 
-- **Erreur d'unités dans la simulation** : la volatilité *journalière* était combinée à un horizon exprimé en *années*. L'incertitude à 30 jours était ainsi divisée par environ 16, et l'intervalle affiché (environ ±2 %) était beaucoup trop étroit par rapport à la réalité (-22 % / +37 %).
+- **Erreur d'unités dans la simulation** : la volatilité *journalière* était combinée à un horizon exprimé en *années*. L'incertitude à 30 jours était ainsi divisée par environ 16, et l'intervalle affiché (environ ±2 %) était beaucoup trop étroit par rapport à la réalité (-22 % / +37 % pour NVIDIA).
 - **Prévision par moyenne mobile supprimée** : elle appliquait une hausse fixe arbitraire (+0,2 % par jour) au lieu d'estimer quoi que ce soit.
-- **Ajout du backtest** : la première version prévoyait sans jamais vérifier ses prévisions.
+- **Ajout du backtest, puis extension à 6 actifs** : la première version prévoyait le cours de NVIDIA sans jamais vérifier ses prévisions.
 
 ---
 
@@ -59,25 +60,27 @@ Plutôt que d'afficher une prévision sans la vérifier, ce projet **teste les m
 
 ```bash
 pip install -r requirements.txt
-python prevision_nvidia.py
+python telecharger_donnees.py   # optionnel : les données sont déjà dans data/
+python prevision_cours.py
 ```
 
-Le script (≈ 250 lignes commentées) génère dans `resultats/` les 3 graphiques, le détail du backtest (`backtest.csv`) et le rapport (`rapport.md`). L'horizon, le nombre de simulations et les fenêtres de calcul se modifient en haut du fichier.
+Pour ajouter un actif, il suffit d'ajouter son symbole Yahoo dans `telecharger_donnees.py` et une ligne dans la liste `ACTIFS` en haut de `prevision_cours.py`. L'horizon, le nombre de simulations et les fenêtres de calcul se modifient au même endroit.
 
 ```
 nvidia-price-forecasting-backtest/
-├── prevision_nvidia.py   Simulation, backtest et graphiques
-├── data/NVDA.csv         Cours de clôture journaliers (Investing.com)
-└── resultats/            Graphiques, backtest et rapport générés
+├── prevision_cours.py        Simulation, backtest et graphiques (≈ 280 lignes commentées)
+├── telecharger_donnees.py    Téléchargement des cours (Yahoo Finance)
+├── data/                     Cours de clôture des 6 actifs
+└── resultats/                Graphiques, comparaison et rapport générés
 ```
 
 ---
 
 ## Limites
 
-- **Le modèle suppose des rendements normaux** : il sous-estime les krachs et les envolées extrêmes, fréquents sur NVIDIA.
-- **Une seule action, sur une période de forte hausse** (le cours a été multiplié par 13) : les résultats ne se généralisent pas à tous les marchés.
-- **Les prévisions se chevauchent** (une tous les 5 jours, pour un horizon de 30 jours) : les 195 tests ne sont pas indépendants.
+- **Le modèle suppose des rendements normaux** : il sous-estime les krachs et les envolées extrêmes.
+- **Une seule période (2020-2025)**, globalement haussière pour les actions et l'or : la petite avance de Monte Carlo sur le S&P 500 et l'or vient de cette tendance et pourrait disparaître sur une période baissière.
+- **Les prévisions se chevauchent** (une tous les 5 jours, pour un horizon de 30 jours) : les tests ne sont pas indépendants, et les écarts de quelques dixièmes de point entre méthodes ne sont pas significatifs.
 
 ---
 

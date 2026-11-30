@@ -1,21 +1,22 @@
-# Rapport : prévision du cours de NVIDIA
+# Rapport : prévision de cours à 30 jours
 
-Données : 1255 jours, du 17/12/2020 au 16/12/2025
+## Backtest sur 6 actifs
 
-## Simulation Monte Carlo à 30 jours
+Erreur moyenne de chaque méthode et couverture de l'intervalle Monte Carlo à 90 %.
 
-- Prix de départ : 177.72 $
+| Actif | Période | Tests | Naïve | Régression | Monte Carlo | Couverture 90 % | Meilleure méthode |
+|---|---|---|---|---|---|---|---|
+| NVIDIA | 12/2020 – 12/2025 | 195 | 14.3% | 18.6% | 16.2% | 89% | Naïve |
+| Apple | 12/2020 – 12/2025 | 195 | 7.1% | 10.8% | 7.8% | 88% | Naïve |
+| S&P 500 | 12/2020 – 12/2025 | 195 | 4.4% | 5.6% | 4.4% | 88% | Monte Carlo |
+| Or | 12/2020 – 12/2025 | 196 | 4.3% | 5.4% | 4.0% | 92% | Monte Carlo |
+| EUR/USD | 12/2020 – 12/2025 | 204 | 2.1% | 2.9% | 2.1% | 89% | Naïve |
+| TotalEnergies | 12/2020 – 12/2025 | 200 | 5.5% | 8.1% | 6.0% | 93% | Naïve |
+
+## Simulation Monte Carlo à 30 jours : NVIDIA
+
+- Prix de départ : 177.31 $ (au 16/12/2025)
 - Volatilité estimée : 3.13% par jour, soit 50% par an
-- Prix médian : 183.01 $
-- Intervalle à 90 % : 138.91 $ à 242.83 $ (-22% / +37%)
+- Prix médian : 182.59 $
+- Intervalle à 90 % : 138.58 $ à 242.28 $ (-22% / +37%)
 - Probabilité de hausse : 57%
-
-## Backtest (195 prévisions à 30 jours)
-
-| Méthode | Erreur moyenne | Bonne direction |
-|---|---|---|
-| Naïve | 14.3% | — |
-| Régression | 18.6% | 53% |
-| Monte Carlo | 16.2% | 54% |
-
-Couverture de l'intervalle Monte Carlo à 90 % : **89%** des prix réels sont tombés dedans.

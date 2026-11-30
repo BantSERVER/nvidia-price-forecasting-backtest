@@ -1,0 +1,7 @@
+Actif,Période,Tests,Naïve,Régression,Monte Carlo,Bonne direction Monte Carlo,Couverture 90 %,Meilleure méthode
+NVIDIA,12/2020 – 12/2025,195,0.1426,0.1864,0.1618,0.5436,0.8923,Naïve
+Apple,12/2020 – 12/2025,195,0.071,0.1081,0.0784,0.4769,0.8769,Naïve
+S&P 500,12/2020 – 12/2025,195,0.0442,0.0558,0.0437,0.6,0.8769,Monte Carlo
+Or,12/2020 – 12/2025,196,0.0428,0.0543,0.0398,0.6173,0.9235,Monte Carlo
+EUR/USD,12/2020 – 12/2025,204,0.0208,0.029,0.0214,0.5,0.8873,Naïve
+TotalEnergies,12/2020 – 12/2025,200,0.055,0.081,0.0602,0.48,0.93,Naïve
